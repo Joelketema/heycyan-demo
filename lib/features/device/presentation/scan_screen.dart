@@ -115,29 +115,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                             children: [
                               RadarScanner(isScanning: scannerState.isScanning),
                               const SizedBox(width: 24),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      "HARDWARE FOUND",
-                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                        letterSpacing: 2,
-                                        fontSize: 11,
-                                        color: primaryColor,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      "Discovered ${scannerState.devices.length} dynamic smart wearable systems nearby.",
-                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                             
                             ],
                           ).animate().fade().scale(duration: 300.ms),
                           const SizedBox(height: 32),
