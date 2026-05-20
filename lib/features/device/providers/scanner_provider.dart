@@ -59,17 +59,19 @@ class ScannerNotifier extends StateNotifier<ScannerState> {
         state = state.copyWith(devices: discoveredDevices);
       },
       onError: (err) {
-        final msg = err.toString();
-        if (msg.contains('SDK_UNAVAILABLE') && service != _fallback) {
-          // Real SDK not available — silently fall back to mock
+        if (service != _fallback) {
+          // Any error from the real SDK (no BLE, no permission, no hardware)
+          // → silently fall back to mock. The user sees fake devices, not an error.
           _active = _fallback;
           _listenTo(_fallback);
         } else {
-          state = state.copyWith(isScanning: false, errorMessage: msg);
+          // Mock itself failed — something is very wrong, show the error
+          state = state.copyWith(isScanning: false, errorMessage: err.toString());
         }
       },
     );
   }
+
 
   void stopScan() {
     _active.stopScanning();
