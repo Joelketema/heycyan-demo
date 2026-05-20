@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:heycyan_companion/core/theme/app_theme.dart';
 import 'package:heycyan_companion/core/widgets/glass_card.dart';
 import 'package:heycyan_companion/core/widgets/premium_button.dart';
 import 'package:heycyan_companion/features/device/models/glasses_device.dart';
@@ -17,19 +16,20 @@ class DeviceDetailsSheet extends ConsumerWidget {
     final connectionState = ref.watch(connectionProvider);
     final isCurrentlyConnected = connectionState.isConnected && connectionState.connectedDevice?.id == device.id;
     final isConnecting = connectionState.isConnecting && connectionState.connectedDevice?.id == device.id;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
 
     return Container(
       padding: const EdgeInsets.all(24.0),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F121C).withOpacity(0.95) : Colors.white.withOpacity(0.98),
+        color: theme.colorScheme.surface,
         borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(32),
-          topRight: Radius.circular(32),
+          topLeft: Radius.circular(24),
+          topRight: Radius.circular(24),
         ),
         border: Border(
           top: BorderSide(
-            color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05),
+            color: Colors.black.withOpacity(0.05),
             width: 1.5,
           ),
         ),
@@ -45,7 +45,7 @@ class DeviceDetailsSheet extends ConsumerWidget {
                 width: 48,
                 height: 5,
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white24 : Colors.black12,
+                  color: Colors.black12,
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
@@ -61,35 +61,35 @@ class DeviceDetailsSheet extends ConsumerWidget {
                   children: [
                     Text(
                       device.name,
-                      style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                        fontSize: 24,
+                      style: theme.textTheme.displayLarge?.copyWith(
+                        fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       "Model: ${device.modelName}",
-                      style: Theme.of(context).textTheme.bodyMedium,
+                      style: theme.textTheme.bodyMedium,
                     ),
                   ],
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppTheme.purpleAccent.withOpacity(0.12),
+                    color: primaryColor.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.purpleAccent.withOpacity(0.3), width: 0.8),
+                    border: Border.all(color: primaryColor.withOpacity(0.2), width: 0.8),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.developer_board_rounded, color: AppTheme.purpleAccent, size: 16),
+                      Icon(Icons.developer_board_rounded, color: primaryColor, size: 16),
                       const SizedBox(width: 6),
                       Text(
                         device.firmwareVersion,
                         style: GoogleFonts.outfit(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: AppTheme.purpleAccent,
+                          color: primaryColor,
                         ),
                       ),
                     ],
@@ -102,16 +102,16 @@ class DeviceDetailsSheet extends ConsumerWidget {
             // Hardware Specs
             Text(
               "HARDWARE SPECIFICATIONS",
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.5,
                 fontSize: 11,
-                color: isDark ? Colors.white38 : Colors.black38,
+                color: Colors.black38,
               ),
             ),
             const SizedBox(height: 12),
             
-            // Grid of physical mock specs
+            // Grid of physical specs
             Row(
               children: [
                 Expanded(
@@ -183,8 +183,7 @@ class DeviceDetailsSheet extends ConsumerWidget {
             const SizedBox(height: 12),
             PremiumButton(
               text: "CLOSE DETAIL PANEL",
-              color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.06),
-              gradient: const LinearGradient(colors: [Colors.transparent, Colors.transparent]),
+              color: Colors.black.withOpacity(0.06),
               onPressed: () {
                 Navigator.pop(context);
               },
@@ -201,32 +200,34 @@ class DeviceDetailsSheet extends ConsumerWidget {
     required String title,
     required String value,
   }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
+
     return GlassCard(
       padding: const EdgeInsets.all(12),
       borderRadius: 16,
       borderOpacity: 0.05,
-      color: isDark ? const Color(0xFF1B2030).withOpacity(0.4) : const Color(0xFFE8ECF5).withOpacity(0.4),
+      color: const Color(0xFFF1F3F5).withOpacity(0.4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppTheme.purpleAccent, size: 20),
+          Icon(icon, color: primaryColor, size: 20),
           const SizedBox(height: 8),
           Text(
             title,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            style: theme.textTheme.bodyMedium?.copyWith(
               fontSize: 11,
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white38 : Colors.black38,
+              color: Colors.black38,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             value,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            style: theme.textTheme.bodyMedium?.copyWith(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white.withOpacity(0.9) : Colors.black87,
+              color: theme.colorScheme.secondary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

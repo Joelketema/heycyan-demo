@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 
 class GlassCard extends StatelessWidget {
@@ -16,7 +15,7 @@ class GlassCard extends StatelessWidget {
     super.key,
     required this.child,
     this.blur = 20.0,
-    this.borderRadius = 24.0,
+    this.borderRadius = 16.0,
     this.borderOpacity = 0.08,
     this.color,
     this.padding = const EdgeInsets.all(20),
@@ -27,46 +26,31 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
-    // Choose high fidelity default glass background colors
-    final baseColor = color ?? (isDark 
-        ? const Color(0xFF161B2E).withOpacity(0.4) 
-        : const Color(0xFFE8ECF5).withOpacity(0.5));
+    // Choose simple solid card color for clean light theme
+    final baseColor = color ?? Colors.white;
 
     final defaultBorder = Border.all(
-      color: isDark 
-          ? Colors.white.withOpacity(borderOpacity) 
-          : Colors.black.withOpacity(borderOpacity),
-      width: 1.5,
+      color: Colors.black.withOpacity(0.06),
+      width: 1.0,
     );
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: Container(
-          width: width,
-          height: height,
-          padding: padding,
-          decoration: BoxDecoration(
-            color: baseColor,
-            borderRadius: BorderRadius.circular(borderRadius),
-            border: customBorder ?? defaultBorder,
-            boxShadow: [
-              BoxShadow(
-                color: isDark 
-                    ? Colors.black.withOpacity(0.2) 
-                    : Colors.black.withOpacity(0.04),
-                blurRadius: 24,
-                spreadRadius: -8,
-                offset: const Offset(0, 8),
-              ),
-            ],
+    return Container(
+      width: width,
+      height: height,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: baseColor,
+        borderRadius: BorderRadius.circular(borderRadius),
+        border: customBorder ?? defaultBorder,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
-          child: child,
-        ),
+        ],
       ),
+      child: child,
     );
   }
 }

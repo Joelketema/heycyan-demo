@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:heycyan_companion/core/theme/app_theme.dart';
-import 'package:heycyan_companion/core/theme/theme_provider.dart';
 import 'package:heycyan_companion/core/widgets/animated_background.dart';
 import 'package:heycyan_companion/core/widgets/glass_card.dart';
 import 'package:heycyan_companion/core/widgets/premium_button.dart';
@@ -34,7 +33,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
     final scannerState = ref.watch(scannerProvider);
     final connectionState = ref.watch(connectionProvider);
 
@@ -50,7 +50,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // 1. Futuristic Header with Brand and Theme Toggle
+                // 1. Header with Brand (Theme Switcher Removed)
                 _buildHeader(context),
                 const SizedBox(height: 20),
 
@@ -74,7 +74,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 3,
-                              color: AppTheme.cyanAccent,
+                              color: primaryColor,
                             ),
                           ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1500.ms),
                           const SizedBox(height: 8),
@@ -91,7 +91,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                           Icon(
                             Icons.bluetooth_disabled_rounded,
                             size: 64,
-                            color: isDark ? Colors.white30 : Colors.black26,
+                            color: Colors.black26,
                           ),
                           const SizedBox(height: 20),
                           Text(
@@ -125,7 +125,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                                         fontWeight: FontWeight.bold,
                                         letterSpacing: 2,
                                         fontSize: 11,
-                                        color: AppTheme.cyanAccent,
+                                        color: primaryColor,
                                       ),
                                     ),
                                     const SizedBox(height: 6),
@@ -149,7 +149,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                               fontWeight: FontWeight.bold,
                               letterSpacing: 1.5,
                               fontSize: 10,
-                              color: isDark ? Colors.white38 : Colors.black38,
+                              color: Colors.black38,
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -186,7 +186,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                         child: PremiumButton(
                           text: scannerState.isScanning ? "TERMINATE SCAN" : "START HARDWARE SCAN",
                           icon: scannerState.isScanning ? Icons.stop_rounded : Icons.radar_rounded,
-                          color: scannerState.isScanning ? Colors.redAccent.withOpacity(0.8) : null,
+                          color: scannerState.isScanning ? AppTheme.primaryRed : null,
                           onPressed: () {
                             if (scannerState.isScanning) {
                               ref.read(scannerProvider.notifier).stopScan();
@@ -199,18 +199,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                       if (connectionState.isConnected) ...[
                         const SizedBox(width: 12),
                         Container(
-                          height: 56,
-                          width: 56,
+                          height: 52,
+                          width: 52,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: AppTheme.accentGradient,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppTheme.purpleAccent.withOpacity(0.3),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                            color: primaryColor,
                           ),
                           child: IconButton(
                             icon: const Icon(Icons.photo_camera_rounded, color: Colors.white),
@@ -240,8 +233,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 
   Widget _buildHeader(BuildContext context) {
-    final themeMode = ref.watch(themeModeProvider);
-    final isDark = themeMode == ThemeMode.dark;
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
 
     return Padding(
       padding: const EdgeInsets.only(top: 12.0),
@@ -253,9 +246,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               Container(
                 width: 36,
                 height: 36,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: AppTheme.accentGradient,
+                  color: primaryColor,
                 ),
                 child: const Center(
                   child: Icon(
@@ -275,7 +268,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 2,
-                      color: isDark ? Colors.white : Colors.black87,
+                      color: theme.colorScheme.secondary,
                     ),
                   ),
                   Text(
@@ -284,23 +277,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                       fontSize: 9,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1,
-                      color: AppTheme.purpleAccent,
+                      color: primaryColor,
                     ),
                   ),
                 ],
               ),
             ],
-          ),
-          
-          // Theme Switch Toggle
-          IconButton(
-            icon: Icon(
-              isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-              color: isDark ? Colors.white70 : Colors.black87,
-            ),
-            onPressed: () {
-              ref.read(themeModeProvider.notifier).toggleTheme();
-            },
           ),
         ],
       ),
@@ -308,22 +290,23 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 
   Widget _buildConnectionRibbon(BuildContext context, GlassesConnectionState connection) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
     
     if (connection.isConnected) {
       return GlassCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         borderRadius: 16,
-        color: AppTheme.cyanAccent.withOpacity(0.08),
+        color: primaryColor.withOpacity(0.08),
         borderOpacity: 0.15,
         child: Row(
           children: [
             Container(
               width: 8,
               height: 8,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppTheme.cyanAccent,
+                color: primaryColor,
               ),
             ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1000.ms),
             const SizedBox(width: 12),
@@ -333,7 +316,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 style: GoogleFonts.outfit(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.cyanAccent,
+                  color: primaryColor,
                 ),
               ),
             ),
@@ -348,11 +331,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     style: GoogleFonts.outfit(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: primaryColor,
                     ),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 12),
+                  Icon(Icons.arrow_forward_ios_rounded, color: primaryColor, size: 12),
                 ],
               ),
             ),
@@ -363,7 +346,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       return GlassCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         borderRadius: 16,
-        color: isDark ? Colors.white.withOpacity(0.02) : Colors.black.withOpacity(0.02),
+        color: Colors.black.withOpacity(0.02),
         borderOpacity: 0.04,
         child: Row(
           children: [
@@ -372,7 +355,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               height: 8,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark ? Colors.white30 : Colors.black26,
+                color: Colors.black26,
               ),
             ),
             const SizedBox(width: 12),
@@ -390,23 +373,25 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 
   Widget _buildConnectingOverlay(BuildContext context, GlassesDevice? device) {
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
+
     return Container(
       color: Colors.black.withOpacity(0.7),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 40.0),
           child: GlassCard(
-            blur: 30,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 50,
                   height: 50,
                   child: CircularProgressIndicator(
                     strokeWidth: 3,
-                    valueColor: AlwaysStoppedAnimation<Color>(AppTheme.cyanAccent),
+                    valueColor: AlwaysStoppedAnimation<Color>(primaryColor),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -417,7 +402,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 2,
-                    color: Colors.white,
+                    color: theme.colorScheme.secondary,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -425,7 +410,6 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   "Configuring secure BLE sockets & authenticating credentials on ${device?.name ?? ' wearable hardware'}...",
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.white.withOpacity(0.7),
                     fontSize: 13,
                   ),
                 ),
@@ -438,13 +422,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 
   Widget _buildFailedOverlay(BuildContext context, GlassesConnectionState connection) {
+    final theme = Theme.of(context);
+
     return Container(
       color: Colors.black.withOpacity(0.7),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 32.0),
           child: GlassCard(
-            blur: 30,
             padding: const EdgeInsets.all(28),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -473,7 +458,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.5,
-                    color: Colors.white,
+                    color: theme.colorScheme.secondary,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -481,7 +466,6 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   connection.errorMessage ?? "An unexpected communication fault occurred during synchronization.",
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.white.withOpacity(0.7),
                     fontSize: 13,
                   ),
                 ),
@@ -491,8 +475,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     Expanded(
                       child: PremiumButton(
                         text: "CANCEL",
-                        color: Colors.white.withOpacity(0.06),
-                        gradient: const LinearGradient(colors: [Colors.transparent, Colors.transparent]),
+                        color: Colors.black.withOpacity(0.06),
                         onPressed: () {
                           ref.read(connectionProvider.notifier).clearError();
                         },
@@ -537,27 +520,30 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   void _listenToConnectionChanges() {
     ref.listen<GlassesConnectionState>(connectionProvider, (prev, next) {
       if (next.status == GlassesConnectionStatus.connected) {
-        // Show success animation/feedback
+        final theme = Theme.of(context);
+        final primaryColor = theme.colorScheme.primary;
+
+        // Show success feedback
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
             content: GlassCard(
-              color: AppTheme.cyanAccent.withOpacity(0.2),
+              color: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               borderRadius: 16,
               borderOpacity: 0.25,
-              customBorder: Border.all(color: AppTheme.cyanAccent.withOpacity(0.5), width: 1.5),
+              customBorder: Border.all(color: primaryColor.withOpacity(0.5), width: 1.5),
               child: Row(
                 children: [
-                  const Icon(Icons.check_circle_outline_rounded, color: AppTheme.cyanAccent),
+                  Icon(Icons.check_circle_outline_rounded, color: primaryColor),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       "Companion Link Configured Successfully!",
                       style: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: theme.colorScheme.secondary,
                         fontSize: 14,
                       ),
                     ),

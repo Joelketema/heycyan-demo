@@ -3,7 +3,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:heycyan_companion/core/theme/app_theme.dart';
 import 'package:heycyan_companion/features/camera/providers/camera_provider.dart';
 
 class PhotoViewerScreen extends ConsumerWidget {
@@ -13,15 +12,18 @@ class PhotoViewerScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
+
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         fit: StackFit.expand,
         children: [
           // Full-screen image
-          _buildImage(imageUrl),
+          _buildImage(imageUrl, primaryColor),
 
-          // Top gradient overlay for back button legibility
+          // Top gradient overlay for back button legibility (standard camera viewfinder behavior)
           Positioned(
             top: 0,
             left: 0,
@@ -44,6 +46,7 @@ class PhotoViewerScreen extends ConsumerWidget {
             left: 16,
             child: GestureDetector(
               onTap: () {
+                // Clear state and pop
                 ref.read(cameraProvider.notifier).clearCapture();
                 context.pop();
               },
@@ -71,10 +74,10 @@ class PhotoViewerScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-            ).animate().fade(duration: 400.ms).slideX(begin: -0.2),
+            ),
           ),
 
-          // Bottom label
+          // Bottom label (No glows)
           Positioned(
             bottom: MediaQuery.of(context).padding.bottom + 32,
             left: 0,
@@ -84,8 +87,8 @@ class PhotoViewerScreen extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.cloud_done_rounded,
-                        color: AppTheme.cyanAccent, size: 16),
+                    Icon(Icons.cloud_done_rounded,
+                        color: primaryColor, size: 16),
                     const SizedBox(width: 8),
                     Text(
                       "PHOTO SYNCED FROM GLASSES",
@@ -93,7 +96,7 @@ class PhotoViewerScreen extends ConsumerWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 2,
-                        color: AppTheme.cyanAccent,
+                        color: primaryColor,
                       ),
                     ),
                   ],
@@ -114,7 +117,7 @@ class PhotoViewerScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildImage(String url) {
+  Widget _buildImage(String url, Color loadingIndicatorColor) {
     // Detect if it's an asset path or a network URL
     if (url.startsWith('assets/')) {
       return Image.asset(
@@ -133,8 +136,7 @@ class PhotoViewerScreen extends ConsumerWidget {
             value: progress.expectedTotalBytes != null
                 ? progress.cumulativeBytesLoaded / progress.expectedTotalBytes!
                 : null,
-            valueColor:
-                const AlwaysStoppedAnimation<Color>(AppTheme.cyanAccent),
+            valueColor: AlwaysStoppedAnimation<Color>(loadingIndicatorColor),
           ),
         );
       },

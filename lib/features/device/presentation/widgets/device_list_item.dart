@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:heycyan_companion/core/theme/app_theme.dart';
 import 'package:heycyan_companion/core/widgets/glass_card.dart';
 import 'package:heycyan_companion/features/device/models/glasses_device.dart';
 
@@ -46,17 +45,18 @@ class _DeviceListItemState extends State<DeviceListItem>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
     
     // Choose battery icon based on charge
     IconData batteryIcon;
     Color batteryColor;
     if (widget.device.batteryLevel >= 80) {
       batteryIcon = Icons.battery_full_rounded;
-      batteryColor = AppTheme.cyanAccent;
+      batteryColor = primaryColor;
     } else if (widget.device.batteryLevel >= 40) {
       batteryIcon = Icons.battery_3_bar_rounded;
-      batteryColor = AppTheme.cyanAccent.withOpacity(0.8);
+      batteryColor = primaryColor.withOpacity(0.8);
     } else if (widget.device.batteryLevel >= 15) {
       batteryIcon = Icons.battery_1_bar_rounded;
       batteryColor = Colors.orangeAccent;
@@ -64,6 +64,8 @@ class _DeviceListItemState extends State<DeviceListItem>
       batteryIcon = Icons.battery_alert_rounded;
       batteryColor = Colors.redAccent;
     }
+
+    final isConnecting = widget.device.connectionStatus == GlassesConnectionStatus.connecting;
 
     return MouseRegion(
       onEnter: (_) => _hoverController.forward(),
@@ -79,37 +81,30 @@ class _DeviceListItemState extends State<DeviceListItem>
             padding: const EdgeInsets.only(bottom: 14.0),
             child: GlassCard(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-              borderOpacity: widget.device.connectionStatus == GlassesConnectionStatus.connecting
-                  ? 0.3
-                  : 0.08,
-              customBorder: widget.device.connectionStatus == GlassesConnectionStatus.connecting
-                  ? Border.all(color: AppTheme.cyanAccent.withOpacity(0.4), width: 1.5)
+              borderOpacity: isConnecting ? 0.3 : 0.08,
+              customBorder: isConnecting
+                  ? Border.all(color: primaryColor.withOpacity(0.4), width: 1.5)
                   : null,
               child: Row(
                 children: [
-                  // High Tech Device Icon representation
+                  // Clean Device Icon representation (no mesh gradients or glowing rings)
                   Container(
                     width: 52,
                     height: 52,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: [
-                          AppTheme.purpleAccent.withOpacity(0.15),
-                          AppTheme.cyanAccent.withOpacity(0.05),
-                        ],
-                      ),
+                      color: primaryColor.withOpacity(0.06),
                       border: Border.all(
-                        color: AppTheme.purpleAccent.withOpacity(0.2),
+                        color: primaryColor.withOpacity(0.12),
                         width: 1,
                       ),
                     ),
                     child: Center(
                       child: Icon(
-                        Icons.smart_toy_outlined, // Simulated glasses device icon
+                        Icons.smart_toy_outlined,
                         color: widget.device.connectionStatus == GlassesConnectionStatus.connected
-                            ? AppTheme.cyanAccent
-                            : (isDark ? Colors.white70 : Colors.black87),
+                            ? primaryColor
+                            : theme.colorScheme.secondary,
                         size: 24,
                       ),
                     ),
@@ -123,7 +118,7 @@ class _DeviceListItemState extends State<DeviceListItem>
                       children: [
                         Text(
                           widget.device.name,
-                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          style: theme.textTheme.headlineMedium?.copyWith(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
                             letterSpacing: -0.2,
@@ -135,7 +130,7 @@ class _DeviceListItemState extends State<DeviceListItem>
                             // Model code
                             Text(
                               widget.device.modelName,
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              style: theme.textTheme.bodyMedium?.copyWith(
                                 fontSize: 12,
                               ),
                             ),
@@ -144,7 +139,7 @@ class _DeviceListItemState extends State<DeviceListItem>
                             Text(
                               "•",
                               style: TextStyle(
-                                color: isDark ? Colors.white30 : Colors.black26,
+                                color: Colors.black26,
                                 fontSize: 12,
                               ),
                             ),
@@ -153,12 +148,12 @@ class _DeviceListItemState extends State<DeviceListItem>
                             Icon(
                               Icons.wifi_tethering_rounded,
                               size: 13,
-                              color: isDark ? Colors.white30 : Colors.black38,
+                              color: Colors.black38,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               widget.device.signalLabel,
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              style: theme.textTheme.bodyMedium?.copyWith(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -182,10 +177,10 @@ class _DeviceListItemState extends State<DeviceListItem>
                           const SizedBox(width: 4),
                           Text(
                             "${widget.device.batteryLevel}%",
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            style: theme.textTheme.bodyMedium?.copyWith(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.white.withOpacity(0.9) : Colors.black87,
+                              color: theme.colorScheme.secondary,
                             ),
                           ),
                         ],
@@ -202,7 +197,7 @@ class _DeviceListItemState extends State<DeviceListItem>
                       onTap: widget.onInfoTap,
                       child: Icon(
                         Icons.info_outline_rounded,
-                        color: isDark ? Colors.white38 : Colors.black38,
+                        color: Colors.black38,
                         size: 20,
                       ),
                     ),
@@ -218,7 +213,8 @@ class _DeviceListItemState extends State<DeviceListItem>
 
   Widget _buildStatusBadge(BuildContext context) {
     final status = widget.device.connectionStatus;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
 
     switch (status) {
       case GlassesConnectionStatus.connecting:
@@ -227,23 +223,23 @@ class _DeviceListItemState extends State<DeviceListItem>
           height: 16,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(AppTheme.cyanAccent),
+            valueColor: AlwaysStoppedAnimation<Color>(primaryColor),
           ),
         );
       case GlassesConnectionStatus.connected:
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
-            color: AppTheme.cyanAccent.withOpacity(0.12),
+            color: primaryColor.withOpacity(0.12),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppTheme.cyanAccent.withOpacity(0.3), width: 0.8),
+            border: Border.all(color: primaryColor.withOpacity(0.3), width: 0.8),
           ),
           child: Text(
             "CONNECTED",
             style: GoogleFonts.outfit(
               fontSize: 9,
               fontWeight: FontWeight.bold,
-              color: AppTheme.cyanAccent,
+              color: primaryColor,
               letterSpacing: 0.5,
             ),
           ),
@@ -279,8 +275,8 @@ class _DeviceListItemState extends State<DeviceListItem>
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(1),
                 color: barActive
-                    ? (isDark ? Colors.white70 : Colors.black87)
-                    : (isDark ? Colors.white12 : Colors.black12),
+                    ? theme.colorScheme.secondary
+                    : Colors.black12,
               ),
             );
           }),

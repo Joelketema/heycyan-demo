@@ -3,7 +3,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:heycyan_companion/core/theme/app_theme.dart';
 import 'package:heycyan_companion/core/widgets/animated_background.dart';
 import 'package:heycyan_companion/core/widgets/glass_card.dart';
 import 'package:heycyan_companion/core/widgets/premium_button.dart';
@@ -18,6 +17,8 @@ class CameraScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final connectionState = ref.watch(connectionProvider);
     final cameraState = ref.watch(cameraProvider);
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
 
     // Guard: no device connected
     if (!connectionState.isConnected) {
@@ -46,7 +47,7 @@ class CameraScreen extends ConsumerWidget {
             const SizedBox(height: 16),
 
             // Connected status banner
-            _buildConnectedBanner(activeDevice.name),
+            _buildConnectedBanner(context, activeDevice.name),
             const SizedBox(height: 20),
 
             // Viewfinder
@@ -58,7 +59,7 @@ class CameraScreen extends ConsumerWidget {
                   borderRadius: 28,
                   borderOpacity: 0.15,
                   customBorder: Border.all(
-                    color: AppTheme.purpleAccent.withOpacity(0.2),
+                    color: primaryColor.withOpacity(0.2),
                     width: 1.5,
                   ),
                   child: Stack(
@@ -94,8 +95,8 @@ class CameraScreen extends ConsumerWidget {
                       fontWeight: FontWeight.bold,
                       letterSpacing: 2,
                       color: cameraState.isCapturing
-                          ? AppTheme.cyanAccent
-                          : Colors.white38,
+                          ? primaryColor
+                          : Colors.black38,
                     ),
                   ),
                 ],
@@ -108,7 +109,9 @@ class CameraScreen extends ConsumerWidget {
   }
 
   Widget _buildHeader(BuildContext context, WidgetRef ref, dynamic device) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
+
     return Padding(
       padding: const EdgeInsets.only(top: 12.0),
       child: Row(
@@ -123,7 +126,7 @@ class CameraScreen extends ConsumerWidget {
               children: [
                 Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: isDark ? Colors.white70 : Colors.black87,
+                  color: theme.colorScheme.secondary,
                   size: 16,
                 ),
                 const SizedBox(width: 8),
@@ -132,7 +135,7 @@ class CameraScreen extends ConsumerWidget {
                   style: GoogleFonts.outfit(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white70 : Colors.black87,
+                    color: theme.colorScheme.secondary,
                   ),
                 ),
               ],
@@ -141,19 +144,19 @@ class CameraScreen extends ConsumerWidget {
           GlassCard(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             borderRadius: 12,
-            color: AppTheme.cyanAccent.withOpacity(0.06),
+            color: primaryColor.withOpacity(0.06),
             borderOpacity: 0.08,
             child: Row(
               children: [
-                const Icon(Icons.lens_blur_rounded,
-                    color: AppTheme.cyanAccent, size: 15),
+                Icon(Icons.lens_blur_rounded,
+                    color: primaryColor, size: 15),
                 const SizedBox(width: 6),
                 Text(
                   device.name,
                   style: GoogleFonts.outfit(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: primaryColor,
                   ),
                 ),
               ],
@@ -164,20 +167,23 @@ class CameraScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildConnectedBanner(String deviceName) {
+  Widget _buildConnectedBanner(BuildContext context, String deviceName) {
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
+
     return GlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       borderRadius: 16,
-      color: AppTheme.cyanAccent.withOpacity(0.08),
+      color: primaryColor.withOpacity(0.08),
       borderOpacity: 0.15,
       child: Row(
         children: [
           Container(
             width: 8,
             height: 8,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppTheme.cyanAccent,
+              color: primaryColor,
             ),
           ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1200.ms),
           const SizedBox(width: 12),
@@ -186,7 +192,7 @@ class CameraScreen extends ConsumerWidget {
             style: GoogleFonts.outfit(
               fontSize: 13,
               fontWeight: FontWeight.bold,
-              color: AppTheme.cyanAccent,
+              color: primaryColor,
             ),
           ),
         ],
@@ -195,7 +201,8 @@ class CameraScreen extends ConsumerWidget {
   }
 
   Widget _buildViewfinderContent(BuildContext context, CameraState state) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
 
     if (state.isCapturing) {
       return Container(
@@ -204,13 +211,13 @@ class CameraScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 44,
                 height: 44,
                 child: CircularProgressIndicator(
                   strokeWidth: 3.0,
                   valueColor:
-                      AlwaysStoppedAnimation<Color>(AppTheme.cyanAccent),
+                      AlwaysStoppedAnimation<Color>(primaryColor),
                 ),
               ),
               const SizedBox(height: 16),
@@ -220,7 +227,7 @@ class CameraScreen extends ConsumerWidget {
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 2,
-                  color: AppTheme.cyanAccent,
+                  color: primaryColor,
                 ),
               ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1000.ms),
             ],
@@ -232,16 +239,14 @@ class CameraScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      color: isDark
-          ? const Color(0xFF0F121C).withOpacity(0.6)
-          : Colors.white.withOpacity(0.4),
+      color: Colors.black.withOpacity(0.02),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.camera_enhance_rounded,
-              color: isDark ? Colors.white24 : Colors.black12,
+              color: Colors.black12,
               size: 40,
             ),
             const SizedBox(height: 12),
@@ -251,7 +256,7 @@ class CameraScreen extends ConsumerWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 2,
-                color: isDark ? Colors.white30 : Colors.black38,
+                color: Colors.black38,
               ),
             ),
             const SizedBox(height: 4),
@@ -259,7 +264,7 @@ class CameraScreen extends ConsumerWidget {
               "Press the shutter to take a photo",
               style: TextStyle(
                 fontSize: 12,
-                color: isDark ? Colors.white30 : Colors.black38,
+                color: Colors.black38,
               ),
             ),
           ],
@@ -269,10 +274,13 @@ class CameraScreen extends ConsumerWidget {
   }
 
   Widget _buildHUDOverlay(BuildContext context, dynamic device) {
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
+
     final textStyle = GoogleFonts.outfit(
       fontSize: 10,
       fontWeight: FontWeight.bold,
-      color: Colors.white70,
+      color: theme.colorScheme.secondary.withOpacity(0.7),
       letterSpacing: 1.5,
     );
 
@@ -291,8 +299,8 @@ class CameraScreen extends ConsumerWidget {
                     Container(
                       width: 8,
                       height: 8,
-                      decoration: const BoxDecoration(
-                          shape: BoxShape.circle, color: Colors.redAccent),
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle, color: primaryColor),
                     ).animate(onPlay: (c) => c.repeat()).fade(duration: 1000.ms),
                     const SizedBox(width: 6),
                     Text("LIVE POV", style: textStyle),
@@ -310,15 +318,15 @@ class CameraScreen extends ConsumerWidget {
                 children: [
                   Container(
                       width: 12, height: 1,
-                      color: AppTheme.cyanAccent.withOpacity(0.6)),
+                      color: primaryColor.withOpacity(0.6)),
                   Container(
                       width: 1, height: 12,
-                      color: AppTheme.cyanAccent.withOpacity(0.6)),
+                      color: primaryColor.withOpacity(0.6)),
                   Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                          color: AppTheme.cyanAccent.withOpacity(0.2), width: 1),
+                          color: primaryColor.withOpacity(0.2), width: 1),
                     ),
                   ),
                 ],
@@ -332,7 +340,7 @@ class CameraScreen extends ConsumerWidget {
                 Row(
                   children: [
                     Icon(Icons.battery_4_bar_rounded,
-                        color: AppTheme.cyanAccent, size: 14),
+                        color: primaryColor, size: 14),
                     const SizedBox(width: 4),
                     Text("${device.batteryLevel}% BATT", style: textStyle),
                   ],
@@ -346,7 +354,11 @@ class CameraScreen extends ConsumerWidget {
   }
 
   Widget _buildDisconnectedState(BuildContext context) {
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
+
     return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 40.0),
@@ -357,7 +369,7 @@ class CameraScreen extends ConsumerWidget {
               children: [
                 Icon(Icons.camera_enhance_outlined,
                     size: 52,
-                    color: AppTheme.purpleAccent.withOpacity(0.8)),
+                    color: primaryColor),
                 const SizedBox(height: 20),
                 Text(
                   "DISCONNECTED",
@@ -365,13 +377,14 @@ class CameraScreen extends ConsumerWidget {
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 2,
+                    color: theme.colorScheme.secondary,
                   ),
                 ),
                 const SizedBox(height: 12),
                 Text(
                   "Please scan and connect to glasses first.",
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium,
+                  style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 28),
                 PremiumButton(

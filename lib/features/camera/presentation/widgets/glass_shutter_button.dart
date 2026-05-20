@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:heycyan_companion/core/theme/app_theme.dart';
 
 class GlassShutterButton extends StatefulWidget {
   final VoidCallback? onPressed;
@@ -58,7 +57,8 @@ class _GlassShutterButtonState extends State<GlassShutterButton>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
     final isDisabled = widget.onPressed == null || widget.isCapturing;
 
     return GestureDetector(
@@ -74,14 +74,14 @@ class _GlassShutterButtonState extends State<GlassShutterButton>
           child: Stack(
             alignment: Alignment.center,
             children: [
-              // Outer Shutter border glowing ring
+              // Outer Shutter border ring (No glows)
               Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: isDisabled 
-                        ? (isDark ? Colors.white24 : Colors.black12) 
-                        : AppTheme.cyanAccent.withOpacity(0.5),
+                        ? Colors.black12 
+                        : primaryColor.withOpacity(0.5),
                     width: 4,
                   ),
                 ),
@@ -89,16 +89,16 @@ class _GlassShutterButtonState extends State<GlassShutterButton>
               
               // Scanning / capturing loading overlay (Outer rotating track)
               if (widget.isCapturing)
-                const SizedBox(
+                SizedBox(
                   width: 80,
                   height: 80,
                   child: CircularProgressIndicator(
                     strokeWidth: 4,
-                    valueColor: AlwaysStoppedAnimation<Color>(AppTheme.cyanAccent),
+                    valueColor: AlwaysStoppedAnimation<Color>(primaryColor),
                   ),
                 ),
                 
-              // Inner concentric capture pad
+              // Inner concentric capture pad (no gradients, solid red)
               AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 width: widget.isCapturing ? 40 : 64,
@@ -106,21 +106,10 @@ class _GlassShutterButtonState extends State<GlassShutterButton>
                 decoration: BoxDecoration(
                   shape: widget.isCapturing ? BoxShape.rectangle : BoxShape.circle,
                   borderRadius: widget.isCapturing ? BorderRadius.circular(10) : null,
-                  gradient: isDisabled
-                      ? null
-                      : AppTheme.accentGradient,
                   color: isDisabled
-                      ? (isDark ? Colors.white30 : Colors.black12)
-                      : null,
-                  boxShadow: isDisabled
-                      ? []
-                      : [
-                          BoxShadow(
-                            color: AppTheme.cyanAccent.withOpacity(0.3),
-                            blurRadius: 12,
-                            spreadRadius: 2,
-                          ),
-                        ],
+                      ? Colors.black12
+                      : primaryColor,
+                  // Solid red look, no neon shadows or linear gradients
                 ),
                 child: Center(
                   child: widget.isCapturing
