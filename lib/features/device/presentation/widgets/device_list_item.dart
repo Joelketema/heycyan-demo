@@ -128,10 +128,14 @@ class _DeviceListItemState extends State<DeviceListItem>
                         Row(
                           children: [
                             // Model code
-                            Text(
-                              widget.device.modelName,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontSize: 12,
+                            Flexible(
+                              child: Text(
+                                widget.device.modelName,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontSize: 12,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -154,8 +158,8 @@ class _DeviceListItemState extends State<DeviceListItem>
                             Text(
                               widget.device.signalLabel,
                               style: theme.textTheme.bodyMedium?.copyWith(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],
