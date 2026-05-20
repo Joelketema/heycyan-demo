@@ -34,13 +34,15 @@ class MockGlassesService implements GlassesService {
     ),
   ];
 
-  // List of premium smart-glasses POV photography mock images
+  // Primary image: bundled asset (works offline / on any phone)
+  // Fallbacks: Unsplash POV photos for variety when network available
   final List<String> _povMockImages = [
-    "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=1000&auto=format&fit=crop", // Cyberpunk Neon
-    "https://images.unsplash.com/photo-1506157786151-b8491531f063?q=80&w=1000&auto=format&fit=crop", // City POV
-    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1000&auto=format&fit=crop", // Alpine POV
-    "https://images.unsplash.com/photo-1547082299-de196ea013d6?q=80&w=1000&auto=format&fit=crop", // Futuristic Skyline
+    "assets/images/sample_pov.jpg",   // Bundled — always works
+    "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=1000&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1506157786151-b8491531f063?q=80&w=1000&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1000&auto=format&fit=crop",
   ];
+
 
   int _imagePointer = 0;
   bool _isScanning = false;

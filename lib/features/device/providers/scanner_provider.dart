@@ -28,42 +28,51 @@ class ScannerState {
   }
 }
 
-final scannerProvider = StateNotifierProvider<ScannerNotifier, ScannerState>((ref) {
-  final glassesService = ref.watch(glassesServiceProvider);
-  return ScannerNotifier(glassesService);
+final scannerProvider =
+    StateNotifierProvider<ScannerNotifier, ScannerState>((ref) {
+  final primaryService = ref.watch(glassesServiceProvider);
+  final fallbackService = ref.watch(mockGlassesServiceProvider);
+  return ScannerNotifier(primaryService, fallbackService);
 });
 
 class ScannerNotifier extends StateNotifier<ScannerState> {
-  final GlassesService _glassesService;
+  final GlassesService _primary;
+  final GlassesService _fallback;
   StreamSubscription<List<GlassesDevice>>? _subscription;
+  late GlassesService _active;
 
-  ScannerNotifier(this._glassesService) : super(const ScannerState());
+  ScannerNotifier(this._primary, this._fallback)
+      : super(const ScannerState()) {
+    _active = _primary;
+  }
 
   void startScan() {
-    state = state.copyWith(
-      isScanning: true,
-      devices: [],
-      errorMessage: null,
-    );
-
+    state = state.copyWith(isScanning: true, devices: [], errorMessage: null);
     _subscription?.cancel();
-    _subscription = _glassesService.scanForDevices().listen(
+    _active = _primary;
+    _listenTo(_active);
+  }
+
+  void _listenTo(GlassesService service) {
+    _subscription = service.scanForDevices().listen(
       (discoveredDevices) {
-        state = state.copyWith(
-          devices: discoveredDevices,
-        );
+        state = state.copyWith(devices: discoveredDevices);
       },
       onError: (err) {
-        state = state.copyWith(
-          isScanning: false,
-          errorMessage: err.toString(),
-        );
+        final msg = err.toString();
+        if (msg.contains('SDK_UNAVAILABLE') && service != _fallback) {
+          // Real SDK not available — silently fall back to mock
+          _active = _fallback;
+          _listenTo(_fallback);
+        } else {
+          state = state.copyWith(isScanning: false, errorMessage: msg);
+        }
       },
     );
   }
 
   void stopScan() {
-    _glassesService.stopScanning();
+    _active.stopScanning();
     _subscription?.cancel();
     _subscription = null;
     state = state.copyWith(isScanning: false);

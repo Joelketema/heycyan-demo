@@ -15,11 +15,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.heycyan.companion.heycyan_companion"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // BLE requires API 21+; the HeyCyan SDK targets API 24+
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -27,8 +25,7 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Signing with debug keys so `flutter build apk --release` works out-of-the-box
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -42,4 +39,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // HeyCyan glasses SDK — real AAR from FerSaiyan/Alternative-HeyCyan-App-and-SDK
+    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar", "*.jar"))))
 }

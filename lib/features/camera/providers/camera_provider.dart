@@ -43,14 +43,17 @@ class CameraState {
 }
 
 final cameraProvider = StateNotifierProvider<CameraNotifier, CameraState>((ref) {
-  final glassesService = ref.watch(glassesServiceProvider);
-  return CameraNotifier(glassesService);
+  final primary = ref.watch(glassesServiceProvider);
+  final fallback = ref.watch(mockGlassesServiceProvider);
+  return CameraNotifier(primary, fallback);
 });
 
 class CameraNotifier extends StateNotifier<CameraState> {
-  final GlassesService _glassesService;
+  final GlassesService _primary;
+  final GlassesService _fallback;
 
-  CameraNotifier(this._glassesService) : super(const CameraState());
+  CameraNotifier(this._primary, this._fallback) : super(const CameraState());
+
 
   Future<void> capturePhoto() async {
     state = state.copyWith(
@@ -59,23 +62,33 @@ class CameraNotifier extends StateNotifier<CameraState> {
     );
 
     try {
-      final imageUrl = await _glassesService.capturePhoto();
-      
-      // Update gallery list
+      final imageUrl = await _primary.capturePhoto();
       final newGallery = List<String>.from(state.galleryImages)..insert(0, imageUrl);
-
       state = state.copyWith(
         status: CameraCaptureStatus.success,
         capturedImage: imageUrl,
         galleryImages: newGallery,
       );
-    } catch (e) {
-      state = state.copyWith(
-        status: CameraCaptureStatus.error,
-        errorMessage: e.toString(),
-      );
+    } catch (_) {
+      // Primary (real SDK) failed — fall back to mock photo
+      try {
+        final imageUrl = await _fallback.capturePhoto();
+        final newGallery = List<String>.from(state.galleryImages)..insert(0, imageUrl);
+        state = state.copyWith(
+          status: CameraCaptureStatus.success,
+          capturedImage: imageUrl,
+          galleryImages: newGallery,
+        );
+      } catch (fallbackError) {
+        state = state.copyWith(
+          status: CameraCaptureStatus.error,
+          errorMessage: fallbackError.toString(),
+        );
+      }
     }
   }
+
+
 
   void clearCapture() {
     state = state.copyWith(

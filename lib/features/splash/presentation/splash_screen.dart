@@ -14,17 +14,6 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> {
   @override
-  void initState() {
-    super.initState();
-    // Smooth auto-transition to companion discovery scanner
-    Future.delayed(const Duration(milliseconds: 2600), () {
-      if (mounted) {
-        context.go('/scan');
-      }
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     return AnimatedBackground(
       child: Center(
@@ -68,11 +57,9 @@ class _SplashScreenState extends State<SplashScreen> {
             .scale(
               begin: const Offset(0.7, 0.7),
               end: const Offset(1.0, 1.0),
-              duration: 1200.ms,
+              duration: 1000.ms,
               curve: Curves.elasticOut,
-            )
-            .then()
-            .shimmer(duration: 1000.ms),
+            ),
 
             const SizedBox(height: 32),
 
@@ -87,13 +74,13 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             )
             .animate()
-            .fade(duration: 800.ms)
+            .fade(duration: 700.ms)
             .slideY(begin: 0.2, end: 0, curve: Curves.easeOutCubic),
 
             const SizedBox(height: 6),
 
             Text(
-              "VISION COMPANION",
+              "SMART GLASSES",
               style: GoogleFonts.outfit(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
@@ -102,24 +89,97 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             )
             .animate()
-            .fade(delay: 400.ms, duration: 800.ms),
-            
-            const SizedBox(height: 120),
-            
-            // Minimalist hardware scanning indicator
-            SizedBox(
-              width: 140,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: const LinearProgressIndicator(
-                  minHeight: 2,
-                  backgroundColor: Colors.white10,
-                  valueColor: AlwaysStoppedAnimation<Color>(AppTheme.cyanAccent),
-                ),
-              ),
+            .fade(delay: 300.ms, duration: 700.ms),
+
+            const SizedBox(height: 80),
+
+            // Single CONNECT button — as required by the task
+            _ConnectButton(
+              onPressed: () => context.go('/scan'),
             )
             .animate()
-            .fade(delay: 800.ms, duration: 600.ms),
+            .fade(delay: 600.ms, duration: 600.ms)
+            .slideY(begin: 0.3, end: 0, curve: Curves.easeOutCubic),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ConnectButton extends StatefulWidget {
+  final VoidCallback onPressed;
+  const _ConnectButton({required this.onPressed});
+
+  @override
+  State<_ConnectButton> createState() => _ConnectButtonState();
+}
+
+class _ConnectButtonState extends State<_ConnectButton>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _pulseController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1600),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: widget.onPressed,
+      child: AnimatedBuilder(
+        animation: _pulseController,
+        builder: (context, child) {
+          return Container(
+            width: 160,
+            height: 160,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const RadialGradient(
+                colors: [AppTheme.cyanAccent, Color(0xFF006F80)],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.cyanAccent.withOpacity(
+                    0.25 + 0.2 * _pulseController.value,
+                  ),
+                  blurRadius: 30 + 20 * _pulseController.value,
+                  spreadRadius: 4 + 4 * _pulseController.value,
+                ),
+              ],
+            ),
+            child: child,
+          );
+        },
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.bluetooth_searching_rounded,
+              color: Colors.white,
+              size: 36,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "CONNECT",
+              style: GoogleFonts.outfit(
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+                letterSpacing: 3,
+              ),
+            ),
           ],
         ),
       ),

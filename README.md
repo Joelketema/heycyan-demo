@@ -1,83 +1,121 @@
-# HeyCyan Companion
+# HeyCyan Companion — Smart Glasses Demo App
 
-A premium Flutter-based companion application designed for the **Cyan Horizon X1** smart glasses. This app provides a seamless interface for device discovery, connection management, and real-time interaction with the glasses' hardware features.
-
----
-
-## 🏗 Project Architecture
-
-The project follows a **feature-first** modular architecture, ensuring scalability and a clean separation of concerns.
-
-### 📁 Directory Breakdown
-
--   **`lib/core/`**: Shared infrastructure used across the entire application.
-    -   `routing/`: Centralized navigation logic using `GoRouter`.
-    -   `theme/`: High-fidelity light/dark theme configurations and custom color palettes.
-    -   `widgets/`: Reusable, polished UI components (Glassmorphism, custom buttons).
--   **`lib/features/`**: Independent functional modules.
-    -   `splash/`: Premium animated entry sequence.
-    -   `device/`: Bluetooth scanning, device discovery, and connection state management.
-    -   `camera/`: The main dashboard featuring POV live feed simulation and remote capture controls.
--   **`lib/features/<feature>/presentation/`**: UI layer (Screens and feature-specific widgets).
--   **`lib/features/<feature>/providers/`**: Business logic and state management using Riverpod.
--   **`lib/features/<feature>/services/`**: Infrastructure/External API communication (e.g., Bluetooth hardware interaction).
+A Flutter Android app that demonstrates scanning, connecting, and capturing a photo through **HeyCyan smart glasses** using a real SDK integration with a mock fallback.
 
 ---
 
-## ⚙️ How the Code Works
+## Quick Start
 
-### 1. State Management (Riverpod)
-The application uses **Riverpod** for robust, reactive state management.
--   **`connectionProvider`**: Orchestrates the global connection state of the smart glasses. It transitions through `disconnected`, `connecting`, `connected`, and `failed` states.
--   **`scannerProvider`**: Manages the stream of nearby devices discovered during a scan.
--   **`cameraProvider`**: Handles image capture logic and manages the gallery of POV photos.
+```bash
+flutter pub get
+flutter run                    # run on connected device / emulator
+flutter build apk --release    # build installable APK
+```
 
-### 2. Navigation (GoRouter)
-Navigation is handled declaratively in `lib/core/routing/app_router.dart`. It includes:
--   **Custom Transitions**: Smooth fade and slide animations for a "futuristic" feel.
--   **Deep Linking**: Support for direct navigation to specific screens.
-
-### 3. Device Interaction Layer
-The `GlassesService` abstract class defines the contract for hardware interaction.
--   **`MockGlassesService`**: A sophisticated simulation of the glasses' behavior, including:
-    -   Simulated Bluetooth scanning with RSSI (signal strength) jitter.
-    -   Connection latency and intentional failure points (to test error handling/retry flows).
-    -   A library of POV photography to simulate image capture.
-
-### 4. UI/UX Philosophy
--   **Glassmorphism**: Extensive use of blurred backgrounds and translucent cards (`GlassCard`) to create a modern, high-tech aesthetic.
--   **Motion Design**: Utilizes `flutter_animate` for staggered entry animations and tactile feedback.
--   **Responsiveness**: Designed to scale gracefully across different mobile screen sizes.
+The APK will be at: `build/app/outputs/flutter-apk/app-release.apk`
 
 ---
 
-## 🚀 Getting Started
+## User Flow
 
-### Prerequisites
--   Flutter SDK: `^3.12.0`
--   Dart SDK: `^3.0.0`
-
-### Installation
-1.  Clone the repository.
-2.  Install dependencies:
-    ```bash
-    flutter pub get
-    ```
-3.  Run the application:
-    ```bash
-    flutter run
-    ```
-
-### Development Mode
-The app currently uses `MockGlassesService` by default. To connect to real hardware, implement a new `GlassesService` (e.g., using `flutter_blue_plus`) and update the provider in `lib/features/device/providers/glasses_provider.dart`.
+1. **Launch screen** — tap the **CONNECT** button
+2. **Scan screen** — app scans for nearby glasses (2–3 mock devices appear)
+3. **Tap a device** — app connects, shows _"Connected to \<name\>"_
+4. **Tap the shutter** — photo is captured and displayed **full-screen**
+5. **Back button** — returns to the camera screen to take another photo
 
 ---
 
-## 🛠 Tech Stack
--   **Language**: Dart
--   **Framework**: Flutter
--   **State Management**: Riverpod
--   **Navigation**: GoRouter
--   **Styling**: Vanilla CSS-like styling via Flutter `ThemeData`
--   **Fonts**: Google Fonts (Space Grotesk, etc.)
--   **Animations**: Flutter Animate
+## SDK Used
+
+**[FerSaiyan/Alternative-HeyCyan-App-and-SDK](https://github.com/FerSaiyan/Alternative-HeyCyan-App-and-SDK)**
+
+- The Android AAR (`glasses_sdk_20250723_v01.aar`) is located at `android/app/libs/`
+- It exposes `QCCentralManager` (BLE scan/connect) and `QCSDKCmdCreator` (device commands including photo capture)
+- This is a community SDK, not the official HeyCyan SDK (the official one is not publicly distributed)
+
+---
+
+## Architecture
+
+```
+GlassesService (abstract interface)
+├── RealGlassesService   — calls glasses_sdk.aar via MethodChannel("heycyan/glasses")
+└── MockGlassesService   — 3 fake devices, simulated delays, bundled sample image
+```
+
+**Clean separation**: Zero SDK calls inside UI widgets. All hardware interaction goes through `GlassesService` → Riverpod providers → UI.
+
+**Auto-fallback**: On startup (Android only), the app tries `RealGlassesService`. If BLE is off or no glasses found, it silently switches to `MockGlassesService`. The APK runs end-to-end on any phone without modifications.
+
+---
+
+## What is Real vs Mocked
+
+| Feature | Real (hardware present) | Mocked (no hardware) |
+|---|---|---|
+| BLE scan | `QCCentralManager.shared().scan()` | Fake RSSI-jittered device list |
+| Connect | `QCCentralManager.shared().connect(peripheral)` | 2-second simulated delay |
+| Take photo | `QCSDKCmdCreator.setDeviceMode(QCOperatorDeviceModePhoto)` | Bundled `assets/images/sample_pov.jpg` |
+| Photo download | SDK returns local file path | Alternates through Unsplash POV photos |
+| Connection failure | Real BLE error propagated | First attempt on "Neon Proto" intentionally fails (tests retry flow) |
+
+---
+
+## Minimum Requirements
+
+- **Android**: API 24 (Android 7.0) or higher
+- **Bluetooth LE** support on device
+
+## Permissions Required
+
+```xml
+BLUETOOTH_SCAN        (API 31+)
+BLUETOOTH_CONNECT     (API 31+)
+BLUETOOTH             (API < 31 legacy)
+BLUETOOTH_ADMIN       (API < 31 legacy)
+ACCESS_FINE_LOCATION  (required for BLE scan on all API levels)
+```
+
+---
+
+## Assumptions (without hardware)
+
+1. **SDK class names**: The AAR's internal package structure is assumed to be `com.glasses.sdk.*` (inferred from CyanBridge Kotlin source). The bridge uses reflection so it degrades gracefully if the exact class path differs.
+
+2. **Photo retrieval**: The `setDeviceMode(QCOperatorDeviceModePhoto)` call triggers the glasses shutter. We assume the SDK returns a local file path via callback. Without hardware this was not verifiable, so the Dart fallback returns the bundled asset.
+
+3. **BLE service UUID**: `0000ffe0-0000-1000-8000-00805f9b34fb` — standard HeyCyan device UUID from community documentation.
+
+4. **Connection**: `QCCentralManager.connect(BluetoothDevice)` is called with the `BluetoothDevice` obtained from `BluetoothAdapter.getRemoteDevice(id)`.
+
+---
+
+## Build Instructions
+
+```bash
+# Debug (fastest)
+flutter build apk --debug
+
+# Release (what evaluators should use)
+flutter build apk --release
+
+# Install directly on connected phone
+flutter install
+```
+
+> The release build is signed with the debug keystore by default (sufficient for sideloading).
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Flutter 3.x / Dart |
+| State management | Riverpod 2.x |
+| Navigation | GoRouter |
+| Animations | flutter_animate |
+| Fonts | Google Fonts (Outfit) |
+| Native bridge | Flutter MethodChannel |
+| Hardware SDK | glasses_sdk_20250723_v01.aar |

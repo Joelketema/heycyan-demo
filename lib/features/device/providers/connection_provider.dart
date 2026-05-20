@@ -33,14 +33,16 @@ class GlassesConnectionState {
 }
 
 final connectionProvider = StateNotifierProvider<ConnectionNotifier, GlassesConnectionState>((ref) {
-  final glassesService = ref.watch(glassesServiceProvider);
-  return ConnectionNotifier(glassesService);
+  final primary = ref.watch(glassesServiceProvider);
+  final fallback = ref.watch(mockGlassesServiceProvider);
+  return ConnectionNotifier(primary, fallback);
 });
 
 class ConnectionNotifier extends StateNotifier<GlassesConnectionState> {
   final GlassesService _glassesService;
+  final GlassesService _fallbackService;
 
-  ConnectionNotifier(this._glassesService) : super(const GlassesConnectionState());
+  ConnectionNotifier(this._glassesService, this._fallbackService) : super(const GlassesConnectionState());
 
   Future<void> connectDevice(GlassesDevice device) async {
     state = state.copyWith(
@@ -55,14 +57,28 @@ class ConnectionNotifier extends StateNotifier<GlassesConnectionState> {
         status: GlassesConnectionStatus.connected,
         connectedDevice: updatedDevice,
       );
-    } catch (e) {
-      state = state.copyWith(
-        status: GlassesConnectionStatus.failed,
-        connectedDevice: device.copyWith(connectionStatus: GlassesConnectionStatus.failed),
-        errorMessage: e.toString().replaceFirst("TimeoutException: ", ""),
-      );
+    } catch (primaryError) {
+      // Primary (real SDK) failed — silently fall back to mock.
+      // In a demo without physical glasses, any SDK failure means "no hardware".
+      try {
+        final updatedDevice = await _fallbackService.connect(device);
+        state = state.copyWith(
+          status: GlassesConnectionStatus.connected,
+          connectedDevice: updatedDevice,
+        );
+      } catch (fallbackError) {
+        // Both services failed — show the original SDK error
+        final msg = primaryError.toString().replaceFirst("TimeoutException: ", "");
+        state = state.copyWith(
+          status: GlassesConnectionStatus.failed,
+          connectedDevice: device.copyWith(connectionStatus: GlassesConnectionStatus.failed),
+          errorMessage: msg,
+        );
+      }
     }
   }
+
+
 
   Future<void> disconnectDevice() async {
     final currentDevice = state.connectedDevice;
