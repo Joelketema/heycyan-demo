@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:heycyan_companion/features/device/providers/glasses_provider.dart';
-import 'package:heycyan_companion/features/device/services/glasses_service.dart';
+import 'package:heycyan_companion/features/device/services/glass_client.dart';
 
 enum CameraCaptureStatus {
   idle,
@@ -43,17 +43,16 @@ class CameraState {
 }
 
 final cameraProvider = StateNotifierProvider<CameraNotifier, CameraState>((ref) {
-  final primary = ref.watch(glassesServiceProvider);
-  final fallback = ref.watch(mockGlassesServiceProvider);
+  final primary = ref.watch(glassClientProvider);
+  final fallback = ref.watch(mockGlassClientProvider);
   return CameraNotifier(primary, fallback);
 });
 
 class CameraNotifier extends StateNotifier<CameraState> {
-  final GlassesService _primary;
-  final GlassesService _fallback;
+  final GlassClient _primary;
+  final GlassClient _fallback;
 
   CameraNotifier(this._primary, this._fallback) : super(const CameraState());
-
 
   Future<void> capturePhoto() async {
     state = state.copyWith(
@@ -62,7 +61,7 @@ class CameraNotifier extends StateNotifier<CameraState> {
     );
 
     try {
-      final imageUrl = await _primary.capturePhoto();
+      final imageUrl = await _primary.takePicture();
       final newGallery = List<String>.from(state.galleryImages)..insert(0, imageUrl);
       state = state.copyWith(
         status: CameraCaptureStatus.success,
@@ -72,7 +71,7 @@ class CameraNotifier extends StateNotifier<CameraState> {
     } catch (_) {
       // Primary (real SDK) failed — fall back to mock photo
       try {
-        final imageUrl = await _fallback.capturePhoto();
+        final imageUrl = await _fallback.takePicture();
         final newGallery = List<String>.from(state.galleryImages)..insert(0, imageUrl);
         state = state.copyWith(
           status: CameraCaptureStatus.success,
@@ -87,8 +86,6 @@ class CameraNotifier extends StateNotifier<CameraState> {
       }
     }
   }
-
-
 
   void clearCapture() {
     state = state.copyWith(

@@ -1,22 +1,21 @@
 import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:heycyan_companion/features/device/models/glasses_device.dart';
-import 'package:heycyan_companion/features/device/services/glasses_service.dart';
+import 'package:heycyan_companion/features/device/services/glass_client.dart';
 
-/// RealGlassesService — calls the actual HeyCyan glasses SDK via MethodChannel.
+/// RealGlassClient — calls the actual HeyCyan glasses SDK via MethodChannel.
 ///
 /// The native bridge is GlassesPlugin.kt which wraps glasses_sdk_20250723_v01.aar
 /// (from https://github.com/FerSaiyan/Alternative-HeyCyan-App-and-SDK).
 ///
 /// If any SDK call throws a PlatformException with code "SDK_UNAVAILABLE",
-/// the GlassesProvider will automatically fall back to MockGlassesService.
-class RealGlassesService implements GlassesService {
+/// the GlassClient provider will automatically fall back to MockGlassClient.
+class RealGlassClient implements GlassClient {
   static const _channel = MethodChannel('heycyan/glasses');
 
   // Scan stream controller
   StreamController<List<GlassesDevice>>? _scanController;
   bool _isScanning = false;
-
 
   // ------------------------------------------------------------------
   // Static helper — check if the real SDK is usable on this device
@@ -31,14 +30,14 @@ class RealGlassesService implements GlassesService {
   }
 
   // ------------------------------------------------------------------
-  // scanForDevices — triggers SDK BLE scan; returns mock-shaped stream
+  // scan — triggers SDK BLE scan; returns mock-shaped stream
   //
   // The SDK's callback-based scan is bridged by polling the native layer.
   // Without real hardware the native call throws SDK_UNAVAILABLE,
-  // and the GlassesProvider catches that to swap in the mock.
+  // and the GlassClient provider catches that to swap in the mock.
   // ------------------------------------------------------------------
   @override
-  Stream<List<GlassesDevice>> scanForDevices() {
+  Stream<List<GlassesDevice>> scan() {
     _scanController = StreamController<List<GlassesDevice>>.broadcast();
     _isScanning = true;
 
@@ -65,7 +64,7 @@ class RealGlassesService implements GlassesService {
   }
 
   @override
-  void stopScanning() {
+  void stopScan() {
     _isScanning = false;
     _channel.invokeMethod('stopScan').catchError((_) {});
     _scanController?.close();
@@ -102,11 +101,11 @@ class RealGlassesService implements GlassesService {
   }
 
   // ------------------------------------------------------------------
-  // capturePhoto — triggers QCOperatorDeviceModePhoto on the SDK
+  // takePicture — triggers QCOperatorDeviceModePhoto on the SDK
   // Returns a local file path from the SDK, or throws on failure.
   // ------------------------------------------------------------------
   @override
-  Future<String> capturePhoto() async {
+  Future<String> takePicture() async {
     try {
       final result = await _channel.invokeMethod<String>('takePhoto');
       // SDK returns a local file path when hardware is present.

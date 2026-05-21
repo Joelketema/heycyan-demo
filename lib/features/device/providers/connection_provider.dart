@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:heycyan_companion/features/device/models/glasses_device.dart';
 import 'package:heycyan_companion/features/device/providers/glasses_provider.dart';
-import 'package:heycyan_companion/features/device/services/glasses_service.dart';
+import 'package:heycyan_companion/features/device/services/glass_client.dart';
 
 class GlassesConnectionState {
   final GlassesDevice? connectedDevice;
@@ -33,14 +33,14 @@ class GlassesConnectionState {
 }
 
 final connectionProvider = StateNotifierProvider<ConnectionNotifier, GlassesConnectionState>((ref) {
-  final primary = ref.watch(glassesServiceProvider);
-  final fallback = ref.watch(mockGlassesServiceProvider);
+  final primary = ref.watch(glassClientProvider);
+  final fallback = ref.watch(mockGlassClientProvider);
   return ConnectionNotifier(primary, fallback);
 });
 
 class ConnectionNotifier extends StateNotifier<GlassesConnectionState> {
-  final GlassesService _glassesService;
-  final GlassesService _fallbackService;
+  final GlassClient _glassesService;
+  final GlassClient _fallbackService;
 
   ConnectionNotifier(this._glassesService, this._fallbackService) : super(const GlassesConnectionState());
 
@@ -77,8 +77,6 @@ class ConnectionNotifier extends StateNotifier<GlassesConnectionState> {
       }
     }
   }
-
-
 
   Future<void> disconnectDevice() async {
     final currentDevice = state.connectedDevice;

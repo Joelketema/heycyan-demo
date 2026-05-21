@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:heycyan_companion/features/device/models/glasses_device.dart';
 import 'package:heycyan_companion/features/device/providers/glasses_provider.dart';
-import 'package:heycyan_companion/features/device/services/glasses_service.dart';
+import 'package:heycyan_companion/features/device/services/glass_client.dart';
 
 class ScannerState {
   final bool isScanning;
@@ -30,16 +30,16 @@ class ScannerState {
 
 final scannerProvider =
     StateNotifierProvider<ScannerNotifier, ScannerState>((ref) {
-  final primaryService = ref.watch(glassesServiceProvider);
-  final fallbackService = ref.watch(mockGlassesServiceProvider);
+  final primaryService = ref.watch(glassClientProvider);
+  final fallbackService = ref.watch(mockGlassClientProvider);
   return ScannerNotifier(primaryService, fallbackService);
 });
 
 class ScannerNotifier extends StateNotifier<ScannerState> {
-  final GlassesService _primary;
-  final GlassesService _fallback;
+  final GlassClient _primary;
+  final GlassClient _fallback;
   StreamSubscription<List<GlassesDevice>>? _subscription;
-  late GlassesService _active;
+  late GlassClient _active;
 
   ScannerNotifier(this._primary, this._fallback)
       : super(const ScannerState()) {
@@ -53,8 +53,8 @@ class ScannerNotifier extends StateNotifier<ScannerState> {
     _listenTo(_active);
   }
 
-  void _listenTo(GlassesService service) {
-    _subscription = service.scanForDevices().listen(
+  void _listenTo(GlassClient service) {
+    _subscription = service.scan().listen(
       (discoveredDevices) {
         state = state.copyWith(devices: discoveredDevices);
       },
@@ -72,9 +72,8 @@ class ScannerNotifier extends StateNotifier<ScannerState> {
     );
   }
 
-
   void stopScan() {
-    _active.stopScanning();
+    _active.stopScan();
     _subscription?.cancel();
     _subscription = null;
     state = state.copyWith(isScanning: false);

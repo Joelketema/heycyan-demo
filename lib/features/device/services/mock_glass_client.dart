@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:heycyan_companion/features/device/models/glasses_device.dart';
-import 'package:heycyan_companion/features/device/services/glasses_service.dart';
+import 'package:heycyan_companion/features/device/services/glass_client.dart';
 
-class MockGlassesService implements GlassesService {
+/// MockGlassClient — simulates HeyCyan smart glasses behavior for hardware-less testing.
+class MockGlassClient implements GlassClient {
   final List<GlassesDevice> _mockDatabase = [
     const GlassesDevice(
       id: "CYAN_SPECTACLE_ALPHA",
@@ -43,7 +44,6 @@ class MockGlassesService implements GlassesService {
     "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1000&auto=format&fit=crop",
   ];
 
-
   int _imagePointer = 0;
   bool _isScanning = false;
   StreamController<List<GlassesDevice>>? _scanController;
@@ -53,7 +53,7 @@ class MockGlassesService implements GlassesService {
   final Map<String, int> _connectionAttempts = {};
 
   @override
-  Stream<List<GlassesDevice>> scanForDevices() {
+  Stream<List<GlassesDevice>> scan() {
     _stopActiveTimers();
     _isScanning = true;
     _scanController = StreamController<List<GlassesDevice>>.broadcast();
@@ -93,7 +93,7 @@ class MockGlassesService implements GlassesService {
   }
 
   @override
-  void stopScanning() {
+  void stopScan() {
     _isScanning = false;
     _stopActiveTimers();
     _scanController?.close();
@@ -130,7 +130,7 @@ class MockGlassesService implements GlassesService {
   }
 
   @override
-  Future<String> capturePhoto() async {
+  Future<String> takePicture() async {
     // 1. Mock physical smart glasses image processing and sync transmission latency
     await Future.delayed(const Duration(milliseconds: 1800));
 
