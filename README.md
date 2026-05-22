@@ -16,9 +16,9 @@ A premium Flutter Android app that demonstrates scanning, connecting, and captur
 Here is a quick walkthrough of the premium connection flow, hardware scan, custom handshake errors, and photo synchronization:
 
 
+https://github.com/user-attachments/assets/a30893a3-bea7-4a64-8443-9e89b9abfb57
 
-> [!TIP]
-> **GitHub Pro-Tip**: When editing this README on GitHub.com, you can drag and drop your recorded MP4 screen recording directly into the text editor. GitHub will host the video securely and generate a highly premium, inline autoplaying `<video>` player code block automatically!
+
 
 ---
 
