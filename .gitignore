@@ -58,3 +58,7 @@ app.*.map.json
 # Environment variables
 .env
 .env.*
+
+# Generated PDF
+*.pdf
+*.py
