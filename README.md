@@ -7,8 +7,18 @@ A premium Flutter Android app that demonstrates scanning, connecting, and captur
 ## 📥 Direct APK Download Link
 
 > [!IMPORTANT]
-> **[Download Installable Android APK (v1.0.0-release)](#)**
-> *(Note: Please replace the link above with your uploaded APK's direct download URL once hosted, or keep the built APK in the root folder as `app-release.apk` for evaluator sideloading.)*
+> **[Download Installable Android APK (v1.0.0-release)](https://github.com/Joelketema/heycyan-demo/releases/download/v1.0.0/app-release.apk)**
+
+---
+
+## 🎥 User Flow Demo Video
+
+Here is a quick walkthrough of the premium connection flow, hardware scan, custom handshake errors, and photo synchronization:
+
+
+
+> [!TIP]
+> **GitHub Pro-Tip**: When editing this README on GitHub.com, you can drag and drop your recorded MP4 screen recording directly into the text editor. GitHub will host the video securely and generate a highly premium, inline autoplaying `<video>` player code block automatically!
 
 ---
 
